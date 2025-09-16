@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Project Helper</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header Styles */
+    header {
+      background-color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #4a6bdf;
+    }
+
+    .logo i {
+      margin-right: 10px;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+    }
+
+    nav ul li {
+      margin-left: 25px;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #4a6bdf;
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .notification-icon {
+      position: relative;
+      margin-right: 20px;
+      cursor: pointer;
+    }
+
+    .notification-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background-color: #e74c3c;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background-color: #4a6bdf;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #3a5bcf;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: #4a6bdf;
+      border: 1px solid #4a6bdf;
+    }
+
+    .btn-outline:hover {
+      background-color: #4a6bdf;
+      color: white;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(rgba(74, 107, 223, 0.9), rgba(74, 107, 223, 0.7)), url('https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      padding: 100px 0;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 700px;
+      margin: 0 auto 30px;
+    }
+
+    .search-container {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      background-color: white;
+      border-radius: 50px;
+      overflow: hidden;
+    }
+
+    .search-container input {
+      flex-grow: 1;
+      border: none;
+      padding: 15px 20px;
+      font-size: 1rem;
+    }
+
+    .search-container button {
+      background-color: #4a6bdf;
+      color: white;
+      border: none;
+      padding: 0 25px;
+      cursor: pointer;
+    }
+
+    /* Section Styles */
+    section {
+      padding: 60px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .section-title h2 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .section-title p {
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .tab {
+      padding: 15px 30px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .tab.active {
+      color: #4a6bdf;
+      border-bottom-color: #4a6bdf;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Projects and Resources Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-img {
+      height: 180px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .card-content {
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .card-description {
+      color: #666;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .card-category {
+      background-color: #f0f2ff;
+      color: #4a6bdf;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .card-difficulty {
+      display: flex;
+      align-items: center;
+    }
+
+    .difficulty-beginner {
+      color: #2ecc71;
+    }
+
+    .difficulty-intermediate {
+      color: #f39c12;
+    }
+
+    .difficulty-advanced {
+      color: #e74c3c;
+    }
+
+    .card-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .card-actions button {
+      padding: 8px 15px;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s;
+    }
+
+    .btn-like {
+      background-color: #f8f9fa;
+      color: #666;
+    }
+
+    .btn-like:hover {
+      background-color: #e74c3c;
+      color: white;
+    }
+
+    .btn-view {
+      background-color: #4a6bdf;
+      color: white;
+    }
+
+    .btn-view:hover {
+      background-color: #3a5bcf;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .filter-btn {
+      padding: 8px 15px;
+      border-radius: 20px;
+      background-color: #f8f9fa;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active {
+      background-color: #4a6bdf;
+      color: white;
+      border-color: #4a6bdf;
+    }
+
+    /* Search Bar */
+    .search-bar {
+      display: flex;
+      margin-bottom: 20px;
+    }
+
+    .search-bar input {
+      flex-grow: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px 0 0 5px;
+    }
+
+    .search-bar button {
+      background-color: #4a6bdf;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      border-radius: 0 5px 5px 0;
+      cursor: pointer;
+    }
+
+    /* Profile Section */
+    .profile-container {
+      display: flex;
+      gap: 30px;
+    }
+
+    .profile-sidebar {
+      width: 300px;
+      background-color: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      height: fit-content;
+    }
+
+    .profile-avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background-color: #f0f2ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 20px;
+      font-size: 3rem;
+      color: #4a6bdf;
+    }
+
+    .profile-name {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+
+    .profile-email {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-radius: 10px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #4a6bdf;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .profile-main {
+      flex-grow: 1;
+    }
+
+    .profile-tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .profile-tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .profile-tab.active {
+      color: #4a6bdf;
+      border-bottom-color: #4a6bdf;
+    }
+
+    .profile-content {
+      display: none;
+    }
+
+    .profile-content.active {
+      display: block;
+    }
+
+    .add-btn {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background-color: white;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .close {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      z-index: 1001;
+      transform: translateX(120%);
+      transition: transform 0.3s ease;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification-icon {
+      margin-right: 15px;
+      font-size: 1.5rem;
+    }
+
+    .notification-success .notification-icon {
+      color: #2ecc71;
+    }
+
+    .notification-error .notification-icon {
+      color: #e74c3c;
+    }
+
+    .notification-info .notification-icon {
+      color: #3498db;
+    }
+
+    .notification-close {
+      margin-left: 15px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    /* Notification Center */
+    .notification-center {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      width: 350px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      z-index: 999;
+      display: none;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .notification-center.active {
+      display: block;
+    }
+
+    .notification-center-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notification-center-title {
+      font-weight: 600;
+    }
+
+    .notification-center-list {
+      padding: 10px;
+    }
+
+    .notification-item {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background-color: #f8f9fa;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .notification-item-icon {
+      margin-right: 15px;
+      font-size: 1.2rem;
+    }
+
+    .notification-item-content {
+      flex-grow: 1;
+    }
+
+    .notification-item-title {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .notification-item-message {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .notification-item-time {
+      font-size: 0.8rem;
+      color: #999;
+    }
+
+    /* Contact Section */
+    .contact-container {
+      background-color: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .contact-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #333;
+      color: white;
+      padding: 60px 0 30px;
+    }
+
+    .footer-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+    }
+
+    .footer-col h3 {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col ul li a {
+      color: #ccc;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer-col ul li a:hover {
+      color: white;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .social-links a {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 40px;
+      height: 40px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      color: white;
+      transition: background-color 0.3s;
+    }
+
+    .social-links a:hover {
+      background-color: #4a6bdf;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ccc;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+      .profile-container {
+        flex-direction: column;
+      }
+      
+      .profile-sidebar {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      nav ul li {
+        margin: 0 10px;
+      }
+      
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .hero {
+        padding: 60px 0;
+      }
+      
+      .tabs {
+        flex-wrap: wrap;
+      }
+      
+      .tab {
+        padding: 10px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-container">
+        <div class="logo">
+          <i class="fas fa-graduation-cap"></i>
+          <span>Student Project Helper</span>
+        </div>
+        
+        <nav>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#resources">Resources</a></li>
+            <li><a href="#profile">Profile</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+        
+        <div class="user-actions">
+          <div class="notification-icon" id="notification-icon">
+            <i class="fas fa-bell"></i>
+            <span class="notification-count">3</span>
+          </div>
+          <button class="btn btn-outline" id="login-btn">Login</button>
+          <button class="btn btn-primary" id="register-btn">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="container">
+      <h1>Find Your Perfect Project</h1>
+      <p>Discover project ideas, resources, and collaborate with other students</p>
+      
+      <div class="search-container">
+        <input type="text" placeholder="Search for projects, resources, or topics...">
+        <button><i class="fas fa-search"></i></button>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Projects Section -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-title">
+        <h2>Project Ideas</h2>
+        <p>Find inspiration for your next academic project</p>
+      </div>
+      
+      <div class="tabs">
+        <div class="tab active" data-tab="all-projects">All Projects</div>
+        <div class="tab" data-tab="web-projects">Web Development</div>
+        <div class="tab" data-tab="mobile-projects">Mobile Apps</div>
+        <div class="tab" data-tab="ai-projects">AI & Machine Learning</div>
+        <div class="tab" data-tab="iot-projects">IoT</div>
+      </div>
+      
+      <div class="tab-content active" id="all-projects">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="beginner">Beginner</button>
+          <button class="filter-btn" data-filter="intermediate">Intermediate</button>
+          <button class="filter-btn" data-filter="advanced">Advanced</button>
+          <button class="filter-btn" data-filter="web">Web</button>
+          <button class="filter-btn" data-filter="mobile">Mobile</button>
+          <button class="filter-btn" data-filter="ai">AI</button>
+          <button class="filter-btn" data-filter="iot">IoT</button>
+        </div>
+        
+        <div class="search-bar">
+          <input type="text" placeholder="Search projects...">
+          <button><i class="fas fa-search"></i></button>
+        </div>
+        
+        <div class="grid" id="projects-container">
+          <!-- Projects will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="web-projects">
+        <div class="grid" id="web-projects-container">
+          <!-- Web projects will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="mobile-projects">
+        <div class="grid" id="mobile-projects-container">
+          <!-- Mobile projects will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="ai-projects">
+        <div class="grid" id="ai-projects-container">
+          <!-- AI projects will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="iot-projects">
+        <div class="grid" id="iot-projects-container">
+          <!-- IoT projects will be dynamically loaded here -->
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Resources Section -->
+  <section id="resources">
+    <div class="container">
+      <div class="section-title">
+        <h2>Learning Resources</h2>
+        <p>Access guides, templates, and code samples to help with your projects</p>
+      </div>
+      
+      <div class="tabs">
+        <div class="tab active" data-tab="all-resources">All Resources</div>
+        <div class="tab" data-tab="documents">Documents</div>
+        <div class="tab" data-tab="code">Code Samples</div>
+        <div class="tab" data-tab="tutorials">Tutorials</div>
+      </div>
+      
+      <div class="tab-content active" id="all-resources">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="document">Documents</button>
+          <button class="filter-btn" data-filter="code">Code</button>
+          <button class="filter-btn" data-filter="tutorial">Tutorials</button>
+        </div>
+        
+        <div class="search-bar">
+          <input type="text" placeholder="Search resources...">
+          <button><i class="fas fa-search"></i></button>
+        </div>
+        
+        <div class="grid" id="resources-container">
+          <!-- Resources will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="documents">
+        <div class="grid" id="documents-container">
+          <!-- Documents will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="code">
+        <div class="grid" id="code-container">
+          <!-- Code samples will be dynamically loaded here -->
+        </div>
+      </div>
+      
+      <div class="tab-content" id="tutorials">
+        <div class="grid" id="tutorials-container">
+          <!-- Tutorials will be dynamically loaded here -->
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Profile Section -->
+  <section id="profile">
+    <div class="container">
+      <div class="section-title">
+        <h2>Your Profile</h2>
+        <p>Manage your projects, resources, and achievements</p>
+      </div>
+      
+      <div class="profile-container">
+        <div class="profile-sidebar">
+          <div class="profile-avatar" id="profile-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="profile-name" id="profile-name">John Doe</div>
+          <div class="profile-email" id="profile-email">john.doe@example.com</div>
+          
+          <div class="profile-stats">
+            <div class="stat">
+              <div class="stat-value" id="projects-count">0</div>
+              <div class="stat-label">Projects</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="resources-count">0</div>
+              <div class="stat-label">Resources</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="topics-count">0</div>
+              <div class="stat-label">Topics</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="achievements-count">0</div>
+              <div class="stat-label">Achievements</div>
+            </div>
+          </div>
+          
+          <button class="btn btn-primary" style="width: 100%;">Edit Profile</button>
+        </div>
+        
+        <div class="profile-main">
+          <div class="profile-tabs">
+            <div class="profile-tab active" data-profile-tab="user-projects">My Projects</div>
+            <div class="profile-tab" data-profile-tab="user-resources">My Resources</div>
+            <div class="profile-tab" data-profile-tab="user-topics">My Topics</div>
+          </div>
+          
+          <div class="profile-content active" id="user-projects">
+            <div class="add-btn">
+              <button class="btn btn-primary" id="add-project-btn">
+                <i class="fas fa-plus"></i> Add Project
+              </button>
+            </div>
+            
+            <div class="grid" id="user-projects-container">
+              <!-- User projects will be dynamically loaded here -->
+            </div>
+            
+            <div class="empty-state" id="no-projects">
+              <i class="fas fa-folder-open"></i>
+              <h3>No Projects Yet</h3>
+              <p>Create your first project to get started</p>
+              <button class="btn btn-primary">Create Project</button>
+            </div>
+          </div>
+          
+          <div class="profile-content" id="user-resources">
+            <div class="add-btn">
+              <button class="btn btn-primary" id="add-resource-btn">
+                <i class="fas fa-plus"></i> Add Resource
+              </button>
+            </div>
+            
+            <div class="grid" id="user-resources-container">
+              <!-- User resources will be dynamically loaded here -->
+            </div>
+            
+            <div class="empty-state" id="no-resources">
+              <i class="fas fa-file-alt"></i>
+              <h3>No Resources Yet</h3>
+              <p>Add your first resource to help other students</p>
+              <button class="btn btn-primary">Add Resource</button>
+            </div>
+          </div>
+          
+          <div class="profile-content" id="user-topics">
+            <div class="add-btn">
+              <button class="btn btn-primary" id="add-topic-btn">
+                <i class="fas fa-plus"></i> Add Topic
+              </button>
+            </div>
+            
+            <div class="grid" id="user-topics-container">
+              <!-- User topics will be dynamically loaded here -->
+            </div>
+            
+            <div class="empty-state" id="no-topics">
+              <i class="fas fa-comments"></i>
+              <h3>No Topics Yet</h3>
+              <p>Start a discussion topic to engage with other students</p>
+              <button class="btn btn-primary">Create Topic</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Contact Section -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-title">
+        <h2>Contact Us</h2>
+        <p>Have questions or feedback? We'd love to hear from you</p>
+      </div>
+      
+      <div class="contact-container">
+        <form id="contact-form">
+          <div class="form-group">
+            <label for="contact-name">Name</label>
+            <input type="text" id="contact-name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="contact-email">Email</label>
+            <input type="email" id="contact-email" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="contact-subject">Subject</label>
+            <input type="text" id="contact-subject" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" required></textarea>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-container">
+        <div class="footer-col">
+          <h3>Student Project Helper</h3>
+          <p>Helping students find project ideas and resources for their academic success.</p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#resources">Resources</a></li>
+            <li><a href="#profile">Profile</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-col">
+          <h3>Categories</h3>
+          <ul>
+            <li><a href="#">Web Development</a></li>
+            <li><a href="#">Mobile Apps</a></li>
+            <li><a href="#">AI & Machine Learning</a></li>
+            <li><a href="#">IoT</a></li>
+            <li><a href="#">Data Science</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-col">
+          <h3>Contact Info</h3>
+          <ul>
+            <li><i class="fas fa-envelope"></i> info@studentprojecthelper.com</li>
+            <li><i class="fas fa-phone"></i> +1 (123) 456-7890</li>
+            <li><i class="fas fa-map-marker-alt"></i> 123 Education St, Learning City</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="copyright">
+        <p>&copy; 2023 Student Project Helper. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+  
+  <!-- Authentication Modal -->
+  <div class="modal" id="auth-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="auth-title">Login</div>
+        <div class="close">&times;</div>
+      </div>
+      <div class="modal-body">
+        <form id="auth-form">
+          <input type="hidden" id="auth-type" value="login">
+          
+          <div class="form-group" id="name-field" style="display: none;">
+            <label for="auth-name">Name</label>
+            <input type="text" id="auth-name">
+          </div>
+          
+          <div class="form-group">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" required>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="auth-submit">Login</button>
+          </div>
+        </form>
+        
+        <div class="text-center mt-3">
+          <p>Don't have an account? <a href="#" id="switch-to-register">Sign Up</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add Project Modal -->
+  <div class="modal" id="add-project-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add New Project</div>
+        <div class="close">&times;</div>
+      </div>
+      <div class="modal-body">
+        <form id="add-project-form">
+          <div class="form-group">
+            <label for="project-title">Project Title</label>
+            <input type="text" id="project-title" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="project-description">Description</label>
+            <textarea id="project-description" required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="project-technologies">Technologies</label>
+            <input type="text" id="project-technologies" placeholder="e.g., React, Node.js, MongoDB" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="project-difficulty">Difficulty</label>
+            <select id="project-difficulty" required>
+              <option value="">Select Difficulty</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="project-category">Category</label>
+            <select id="project-category" required>
+              <option value="">Select Category</option>
+              <option value="web">Web Development</option>
+              <option value="mobile">Mobile Apps</option>
+              <option value="ai">AI & Machine Learning</option>
+              <option value="iot">IoT</option>
+              <option value="data">Data Science</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="project-content">Detailed Content</label>
+            <textarea id="project-content" required></textarea>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Project</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add Resource Modal -->
+  <div class="modal" id="add-resource-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add New Resource</div>
+        <div class="close">&times;</div>
+      </div>
+      <div class="modal-body">
+        <form id="add-resource-form">
+          <div class="form-group">
+            <label for="resource-title">Resource Title</label>
+            <input type="text" id="resource-title" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="resource-description">Description</label>
+            <textarea id="resource-description" required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="resource-type">Resource Type</label>
+            <select id="resource-type" required>
+              <option value="">Select Type</option>
+              <option value="document">Document</option>
+              <option value="code">Code Sample</option>
+              <option value="tutorial">Tutorial</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="resource-file">File URL</label>
+            <input type="text" id="resource-file" placeholder="URL to the resource file" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="resource-filename">File Name</label>
+            <input type="text" id="resource-filename" required>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Resource</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add Topic Modal -->
+  <div class="modal" id="add-topic-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add New Topic</div>
+        <div class="close">&times;</div>
+      </div>
+      <div class="modal-body">
+        <form id="add-topic-form">
+          <div class="form-group">
+            <label for="topic-title">Topic Title</label>
+            <input type="text" id="topic-title" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="topic-description">Description</label>
+            <textarea id="topic-description" required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="related-project">Related Project (Optional)</label>
+            <select id="related-project">
+              <option value="">Select Project</option>
+            </select>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Topic</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Comment Modal -->
+  <div class="modal" id="comment-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add Comment</div>
+        <div class="close">&times;</div>
+      </div>
+      <div class="modal-body">
+        <form id="comment-form">
+          <input type="hidden" id="comment-type">
+          <input type="hidden" id="comment-id">
+          
+          <div class="form-group">
+            <label for="comment-text">Your Comment</label>
+            <textarea id="comment-text" required></textarea>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Comment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Notification -->
+  <div class="notification" id="notification">
+    <div class="notification-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <div class="notification-message">
+      <div class="notification-title">Success</div>
+      <div class="notification-text">Your action was completed successfully</div>
+    </div>
+    <div class="notification-close">&times;</div>
+  </div>
+  
+  <!-- Notification Center -->
+  <div class="notification-center" id="notification-center">
+    <div class="notification-center-header">
+      <div class="notification-center-title">Notifications</div>
+      <div class="close">&times;</div>
+    </div>
+    <div class="notification-center-list">
+      <div class="notification-item">
+        <div class="notification-item-icon notification-success">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-item-content">
+          <div class="notification-item-title">Project Approved</div>
+          <div class="notification-item-message">Your project "Library Management System" has been approved</div>
+          <div class="notification-item-time">2 hours ago</div>
+        </div>
+      </div>
+      
+      <div class="notification-item">
+        <div class="notification-item-icon notification-info">
+          <i class="fas fa-info-circle"></i>
+        </div>
+        <div class="notification-item-content">
+          <div class="notification-item-title">New Resource Available</div>
+          <div class="notification-item-message">A new resource "Python Programming Guide" has been added</div>
+          <div class="notification-item-time">1 day ago</div>
+        </div>
+      </div>
+      
+      <div class="notification-item">
+        <div class="notification-item-icon notification-success">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-item-content">
+          <div class="notification-item-title">Comment Received</div>
+          <div class="notification-item-message">John Doe commented on your project</div>
+          <div class="notification-item-time">3 days ago</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // DOM Elements
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll("nav a");
+    const projectsContainer = document.getElementById('projects-container');
+    const resourcesContainer = document.getElementById('resources-container');
+    const userProjectsContainer = document.getElementById('user-projects-container');
+    const userResourcesContainer = document.getElementById('user-resources-container');
+    const userTopicsContainer = document.getElementById('user-topics-container');
+    const contactForm = document.getElementById('contact-form');
+    const authModal = document.getElementById('auth-modal');
+    const authForm = document.getElementById('auth-form');
+    const authTitle = document.getElementById('auth-title');
+    const authType = document.getElementById('auth-type');
+    const authSubmit = document.getElementById('auth-submit');
+    const nameField = document.getElementById('name-field');
+    const authToggle = document.getElementById('switch-to-register');
+    const closeModalButtons = document.querySelectorAll('.close, .close-btn');
+    const addProjectBtn = document.getElementById('add-project-btn');
+    const addResourceBtn = document.getElementById('add-resource-btn');
+    const addTopicBtn = document.getElementById('add-topic-btn');
+    const addProjectModal = document.getElementById('add-project-modal');
+    const addResourceModal = document.getElementById('add-resource-modal');
+    const addTopicModal = document.getElementById('add-topic-modal');
+    const addProjectForm = document.getElementById('add-project-form');
+    const addResourceForm = document.getElementById('add-resource-form');
+    const addTopicForm = document.getElementById('add-topic-form');
+    const notification = document.getElementById('notification');
+    const tabs = document.querySelectorAll('.tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const searchBars = document.querySelectorAll('.search-bar');
+    const profileAvatar = document.getElementById('profile-avatar');
+    const profileName = document.getElementById('profile-name');
+    const profileEmail = document.getElementById('profile-email');
+    const projectsCount = document.getElementById('projects-count');
+    const resourcesCount = document.getElementById('resources-count');
+    const topicsCount = document.getElementById('topics-count');
+    const achievementsCount = document.getElementById('achievements-count');
+    const noProjects = document.getElementById('no-projects');
+    const noResources = document.getElementById('no-resources');
+    const noTopics = document.getElementById('no-topics');
+    const relatedProjectSelect = document.getElementById('related-project');
+    const commentModal = document.getElementById('comment-modal');
+    const commentForm = document.getElementById('comment-form');
+    const commentType = document.getElementById('comment-type');
+    const commentId = document.getElementById('comment-id');
+    const commentText = document.getElementById('comment-text');
+    const notificationCenter = document.getElementById('notification-center');
+    const notificationIcon = document.getElementById('notification-icon');
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    
+    // Sample data for projects and resources
+    const projects = [
+      {
+        id: 1,
+        title: "Library Management System",
+        description: "PHP + MySQL project to manage books and students.",
+        technologies: "PHP, MySQL",
+        difficulty: "intermediate",
+        category: "web",
+        likes: 24,
+        views: 156,
+        rating: 4.0,
+        reviews: 24,
+        comments: 12,
+        content: "A library management system is a project that helps in managing the library operations efficiently. It includes features like book management, user management, issue and return tracking, and fine calculation."
+      },
+      {
+        id: 2,
+        title: "Weather App",
+        description: "JavaScript + OpenWeather API for real-time updates.",
+        technologies: "JavaScript, API",
+        difficulty: "beginner",
+        category: "web",
+        likes: 42,
+        views: 210,
+        rating: 5.0,
+        reviews: 42,
+        comments: 18,
+        content: "A weather application that provides real-time weather information using the OpenWeather API. It displays current weather conditions, forecasts, and historical data for any location."
+      },
+      {
+        id: 3,
+        title: "AI Chatbot",
+        description: "Python + NLP chatbot to answer student queries.",
+        technologies: "Python, NLP",
+        difficulty: "advanced",
+        category: "ai",
+        likes: 67,
+        views: 320,
+        rating: 4.5,
+        reviews: 67,
+        comments: 23,
+        content: "An AI-powered chatbot designed to answer student queries related to their studies. It uses Natural Language Processing to understand and respond to questions in a conversational manner."
+      },
+      {
+        id: 4,
+        title: "IoT Smart Plant Watering",
+        description: "Arduino + sensors for automatic irrigation with web dashboard.",
+        technologies: "Arduino, IoT",
+        difficulty: "intermediate",
+        category: "iot",
+        likes: 31,
+        views: 189,
+        rating: 4.2,
+        reviews: 31,
+        comments: 15,
+        content: "An IoT-based smart plant watering system that automatically waters plants based on soil moisture levels. It includes sensors to monitor soil moisture and a web dashboard to control and monitor the system remotely."
+      },
+      {
+        id: 5,
+        title: "Task Management App",
+        description: "React Native app for managing tasks and projects.",
+        technologies: "React Native",
+        difficulty: "intermediate",
+        category: "mobile",
+        likes: 28,
+        views: 145,
+        rating: 4.3,
+        reviews: 28,
+        comments: 10,
+        content: "A mobile application built with React Native for managing tasks and projects. It allows users to create, assign, and track tasks, set deadlines, and receive notifications."
+      },
+      {
+        id: 6,
+        title: "Image Recognition System",
+        description: "TensorFlow-based system for recognizing objects in images.",
+        technologies: "Python, TensorFlow",
+        difficulty: "advanced",
+        category: "ai",
+        likes: 53,
+        views: 278,
+        rating: 4.7,
+        reviews: 53,
+        comments: 21,
+        content: "An image recognition system built with TensorFlow that can identify and classify objects in images. It uses deep learning models trained on large datasets to achieve high accuracy."
+      }
+    ];
+    
+    // Updated resources with real knowledge content
+    const resources = [
+      {
+        id: 1,
+        title: "Project Report Template",
+        description: "Professional template for your project reports.",
+        type: "document",
+        fileUrl: "data:application/pdf;base64,JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PAovVGl0bGUgKFByb2plY3QgUmVwb3J0IFRlbXBsYXRlKQovQXV0aG9yIChTdHVkZW50IFByb2plY3QgSGVscGVyKQovQ3JlYXRvciAoU3R1ZGVudCBQcm9qZWN0IEhlbHBlcikKL1Byb2R1Y2VyIChQREYgMS40KQovQ3JlYXRpb25EYXRlIChEOjIwMjMwNTE1KQo+PgplbmRvYmoKMiAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMyAwIFIKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFs0IDAgUl0KL0NvdW50IDEKPD4KZW5kb2JqCjQgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAzIDAgUgovTWVkaWFCb3ggWzAgMCA2MTIgNzkyXQovQ29udGVudHMgNSAwIFIKL1Jlc291cmNlcyA8PAovUHJvY1NldCA4IDAgUgo+Pgo+PgplbmRvYmoKNSAwIG9iago8PAovTGVuZ3RoIDQ0ND4+c3RyZWFtCkJUCi9GMSAxMiBUZgovRjIgMTggVGYKKE5hbWU6IFByb2plY3QgVGl0bGUpIFRqCihTdHVkZW50IElEOikgVGoKKERlcGFydG1lbnQ6KSBUagooU3VwZXJ2aXNvcjogKSBUagooRGF0ZTopIFRqCkVUCi9GMSAxMiBUZgovRjIgMTggVGYKKEFic3RyYWN0KSBUagpUaGlzIHByb2plY3QgcmVwb3J0IGRlc2NyaWJlcyB0aGUgZGV2ZWxvcG1lbnQsIGltcGxlbWVudGF0aW9uLCBhbmQgZXZhbHVhdGlvbiBvZiBbUHJvamVjdCBOYW1lXS4gVGhlIHByb2plY3QgYWltcyB0byBbcHJvamVjdCBnb2FsXS4gClRoaXMgcmVwb3J0IGluY2x1ZGVzIHRoZSBkZXRhaWxlZCBkZXNjcmlwdGlvbiBvZiB0aGUgcHJvamVjdCwgZGVzaWduIGNvbnNpZGVyYXRpb25zLCBpbXBsZW1lbnRhdGlvbiBkZXRhaWxzLCB0ZXN0aW5nIHByb2NlZHVyZXMsIGFuZCByZXN1bHRzLgpUaGUgcHJvamVjdCB3YXMgZGV2ZWxvcGVkIHVzaW5nIFtUZWNobm9sb2dpZXNdIGFuZCBpbXBsZW1lbnRlZCBpbiBbUGxhdGZvcm1dLiBUaGUgZGV2ZWxvcG1lbnQgcHJvY2VzcyBpbmNsdWRlZCBbZGV2ZWxvcG1lbnQgc3RhZ2VzXS4gClRoZSBpbXBsZW1lbnRhdGlvbiB3YXMgY2FycmllZCBvdXQgaW4gW2ltcGxlbWVudGF0aW9uIHN0YWdlc10uIFRlc3Rpbmcgd2FzIHBlcmZvcm1lZCB1c2luZyBbdGVzdGluZyBtZXRob2RvbG9neV0uCgpUaGUgcHJvamVjdCBhY2hpZXZlZCBbaW5pdGlhbCBnb2Fsc10gYW5kIHByb3ZpZGVkIFtzcGVjaWZpYyByZXN1bHRzXS4gVGhlIHJlc3VsdHMgZGVtb25zdHJhdGVkIHRoYXQgdGhlIHByb2plY3Qgd2FzIFtzdWNjZXNzZnVsL3Vuc3VjY2Vzc2Z1bF0IGluIG1lZXRpbmcgaXRzIG9iamVjdGl2ZXMuCgpUaGlzIHJlcG9ydCBjb25jbHVkZXMgW2FkZGl0aW9uYWwgc2VjdGlvbnNdIHN1Y2ggYXMgcmVjb21tZW5kYXRpb25zIGZvciBmdXJ0aGVyIHdvcmsgYW5kIHBvdGVudGlhbCBpbXByb3ZlbWVudHMuCkVUCmVuZHN0cmVhbQplbmRvYmoKNiAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0YxIDYgMCBSCi9GMiA3IDAgUgo+PgplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDk5IDAwMDAwIG4gCjAwMDAwMDAxODggMDAwMDAgbiAKMDAwMDAwMDI1OCAwMDAwMCBuIAowMDAwMDAwNDU2IDAwMDAwIG4gCjAwMDAwMDUzNTcgMDAwMDAgbiAKMDAwMDAwNTQzMSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDkKL1Jvb3QgMiAwIFIKL0luZm8gMSAwIFIKPj4Kc3RhcnR4cmVmCjY1NQolJUVPRg==",
+        filename: "Project_Report_Template.pdf",
+        downloads: 128,
+        rating: 4.2,
+        reviews: 56
+      },
+      {
+        id: 2,
+        title: "Python Programming Guide",
+        description: "Comprehensive guide to Python programming with examples.",
+        type: "document",
+        fileUrl: "data:application/pdf;base64,JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PAovVGl0bGUgKFB5dGhvbiBQcm9ncmFtbWluZyBHdWlkZSkKL0F1dGhvciAoU3R1ZGVudCBQcm9qZWN0IEhlbHBlcikKL0NyZWF0b3IgKFN0dWRlbnQgUHJvamVjdCBIZWxwZXIpCi9Qcm9kdWNlciAoUERGIDEuNCkKL0NyZWF0aW9uRGF0ZSAoRDoyMDIzMDUxNSkKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDMgMCBSCj4+CmVuZG9iagozIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovS2lkcyBbNCAwIFJdCi9Db3VudCAxCjw+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMyAwIFIKL01lZGlhQm94IFswIDAgNjEyIDc5Ml0KL0NvbnRlbnRzIDUgMCBSCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgOCAwIFIKPj4KPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0xlbmd0aCAxMDI0Pj5zdHJlYW0KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooSW50cm9kdWN0aW9uIHRvIFB5dGhvbiBQcm9ncmFtbWluZykgVmoKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooV2hhdCBpcyBQeXRob24/KSBUagpQeXRob24gaXMgYSBoaWdoLWxldmVsLCBpbnRlcnByZXRlZCBwcm9ncmFtbWluZyBsYW5ndWFnZSB3aXRoIGEgZm9jdXMgb24gY29kZSByZWFkYWJpbGl0eS4gSXQgd2FzIGNyZWF0ZWQgYnkgR3VpZG8gdmFuIFJvc3N1bSBhbmQgZmlyc3QgcmVsZWFzZWQgaW4gMTk5MS4gUHl0aG9uIGlzIGtub3duIGZvciBpdHMgY2xlYW4gYW5kIGV4cHJlc3NpdmUgc3ludGF4LCB3aGljaCBtYWtlcyBpdCBncmVhdCBmb3IgYmVnaW5uZXJzLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCihQeXRob24gRmVhdHVyZXMpIFRqCjEuIEVhc3kgdG8gTGVhcm46IFB5dGhvbiBoYXMgYSBzaW1wbGUgYW5kIHJlYWRhYmxlIHN5bnRheCB0aGF0IG1ha2VzIGl0IGVhc3kgZm9yIGJlZ2lubmVycyB0byBsZWFybi4KMg4uIEludGVycHJldGVkOiBQeXRob24gY2FuIGJlIGludGVycHJldGVkIGFuZCBjb21waWxlZCB0byBieXRlY29kZSwgbWFraW5nIGl0IHZlcnkgcG9ydGFibGUuCjMuIER5bmFtaWMgVHlwaW5nOiBQeXRob24gaXMgZHluYW1pY2FsbHkgdHlwZWQsIHdoaWNoIG1lYW5zIHlvdSBkb24ndCBuZWVkIHRvIHNwZWNpZnkgdGhlIHR5cGUgb2YgYSB2YXJpYWJsZSBiZWZvcmUgdXNpbmcgaXQuCjQuIE9iamVjdC1PcmllbnRlZDogUHl0aG9uIHN1cHBvcnRzIG9iamVjdC1vcmllbnRlZCBwcm9ncmFtbWluZywgd2hpY2ggaGVscHMgaW4gb3JnYW5pemluZyBjb21wbGV4IGNvZGUuCjUuIFJpY2ggU3RhbmRhcmQgTGlicmFyeTogUHl0aG9uIGhhcyBhIGxhcmdlIHN0YW5kYXJkIGxpYnJhcnkgdGhhdCBwcm92aWRlcyBtb2R1bGVzIGZvciBhIHdpZGUgcmFuZ2Ugb2YgdGFza3MuCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKFByb2dyYW1taW5nIENvbmNlcHRzKSBUagpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCihWYXJpYWJsZXMgYW5kIERhdGEgVHlwZXMpIFRqCjEuIFZhcmlhYmxlczogSW4gUHl0aG9uLCB5b3UgY2FuIGNyZWF0ZSB2YXJpYWJsZXMgdG8gc3RvcmUgZGF0YS4gRXhhbXBsZTogeCA9IDUKMi4gRGF0YSBUeXBlczogUHl0aG9uIGhhcyBzZXZlcmFsIGJ1aWx0LWluIGRhdGEgdHlwZXMgbGlrZSBpbnRlZ2VycywgZmxvYXRzLCBzdHJpbmdzLCBsaXN0cywgdHVwbGVzLCBkaWN0aW9uYXJpZXMsIGV0Yy4KMy4gU3RyaW5nczogU3RyaW5ncyBhcmUgdXNlZCB0byBzdG9yZSB0ZXh0IGRhdGEuIEV4YW1wbGU6IG5hbWUgPSAiSm9obiIKNC4gTGlzdHM6IExpc3RzIGFyZSB1c2VkIHRvIHN0b3JlIG11bHRpcGxlIGl0ZW1zIGluIGEgc2luZ2xlIHZhcmlhYmxlLiBFeGFtcGxlOiBudW1iZXJzID0gWzEsIDIsIDMsIDQsIDVdCjUuIERpY3Rpb25hcmllczogRGljdGlvbmFyaWVzIGFyZSB1c2VkIHRvIHN0b3JlIGtleS12YWx1ZSBwYWlycy4gRXhhbXBsZTogc3R1ZGVudCA9IHsibmFtZSI6ICJKb2huIiwgImFnZSI6IDIxLCAiZ3JhZGUiOiAiQSJ9CkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKENvbnRyb2wgRmxvdykgVgoKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooSWYgRWxzZSBTdGF0ZW1lbnRzKSBUagpJZiBlbHNlIHN0YXRlbWVudHMgYXJlIHVzZWQgdG8gZXhlY3V0ZSBjb2RlIGNvbmRpdGlvbmFsbHkuIEV4YW1wbGU6CmFnZSA9IDIwCmlmIGFnZSA+PSAxODoKICAgIHByaW50KCJZb3UgYXJlIGFuIGFkdWx0LiIpCmVsaWYgYWdlID49IDEzOgogICAgcHJpbnQoIllvdSBhcmUgYSB0ZWVuYWdlci4iKQplbHNlOgogICAgcHJpbnQoIllvdSBhcmUgYSBjaGlsZC4iKQpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCihMb29wcykgVgoKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooRm9yIExvb3ApIFRqCmZvciBpIGluIHJhbmdlKDEsIDYpOgogICAgcHJpbnQoaSkKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooV2hpbGUgTG9vcCkgVgoKY291bnRlciA9IDAKd2hpbGUgY291bnRlciA8IDU6CiAgICBwcmludChjb3VudGVyKQogICAgY291bnRlciArPSAxCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKEZ1bmN0aW9ucykgVgoKRGVmaW5pbmcgZnVuY3Rpb25zIG1ha2VzIGNvZGUgcmV1c2FibGUuIEV4YW1wbGU6CmRlZiBncmVldGluZyhuYW1lKToKICAgIHJldHVybiBmIkhlbGxvLCB7bmFtZX0hIgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCihMaXN0cyBhbmQgVHVwbGVzKSBUagpMaXN0cyBhbmQgdHVwbGVzIGFyZSB2ZXJ5IGltcG9ydGFudCBkYXRhIHN0cnVjdHVyZXMgaW4gUHl0aG9uLiBFeGFtcGxlOgpudW1iZXJzID0gWzEsIDIsIDMsIDQsIDVdCm51bWJlcnMuYXBwZW5kKDYpICAjIEFkZHMgNiB0byB0aGUgZW5kIG9mIHRoZSBsaXN0CnByaW50KG51bWJlcnMpICAjIE91dHB1dHM6IFsxLCAyLCAzLCA0LCA1LCA2XQoKc3R1ZGVudCA9IHsibmFtZSI6ICJKb2huIiwgImFnZSI6IDIxLCAiZ3JhZGUiOiAiQSJ9CnByaW50KHN0dWRlbnRbIm5hbWUiXSkgIyBPdXRwdXRzOiBKb2huCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKERpY3Rpb25hcmllcykgVgoKRG9jdW1lbnRhdGlvbiBzdHJpbmdzIGFyZSBhbHNvIGltcG9ydGFudCBpbiBQeXRob24uIEV4YW1wbGU6CiIiIiIKVGhpcyBpcyBhIG11bHRpLWxpbmUKZG9jdW1lbnRhdGlvbiBzdHJpbmcuCkl0IGNhbiBzcGFuIG11bHRpcGxlIGxpbmVzLgoiIiIKCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKENvbmNsdXNpb24pIFRqClB5dGhvbiBpcyBhIHZlcnNhdGlsZSBsYW5ndWFnZSB3aXRoIGEgc2ltcGxlIHN5bnRheCBhbmQgcG93ZXJmdWwgZmVhdHVyZXMuIEl0IGlzIHdpZGVseSB1c2VkIGluIHdlYiBkZXZlbG9wbWVudCwgZGF0YSBzY2llbmNlLCBhcnRpZmljaWFsIGludGVsbGlnZW5jZSwgYW5kIG1hbnkgb3RoZXIgZmllbGRzLiBCeSBtYXN0ZXJpbmcgdGhlIGNvbmNlcHRzIGNvdmVyZWQgaW4gdGhpcyBndWlkZSwgeW91IGNhbiBiZWdpbiB5b3VyIGpvdXJuZXkgaW50byBQeXRob24gcHJvZ3JhbW1pbmcuCkVUCmVuZHN0cmVhbQplbmRvYmoKNiAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0YxIDYgMCBSCi9GMiA3IDAgUgo+PgplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDk5IDAwMDAwIG4gCjAwMDAwMDAxODggMDAwMDAgbiAKMDAwMDAwMDI1OCAwMDAwMCBuIAowMDAwMDAwNDU2IDAwMDAwIG4gCjAwMDAwMDUzNTcgMDAwMDAgbiAKMDAwMDAwNTQzMSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDkKL1Jvb3QgMiAwIFIKL0luZm8gMSAwIFIKPj4Kc3RhcnR4cmVmCjY1NQolJUVPRg==",
+        filename: "Python_Programming_Guide.pdf",
+        downloads: 210,
+        rating: 4.8,
+        reviews: 92
+      },
+      {
+        id: 3,
+        title: "Python Code Samples",
+        description: "Collection of useful Python code snippets.",
+        type: "code",
+        fileUrl: "data:text/plain;charset=utf-8," + encodeURIComponent(`# Python Code Samples Collection
+# =================================
+# 1. Fibonacci Sequence
+def fibonacci(n):
+    """Generate Fibonacci sequence up to n terms"""
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[i-1] + fib[i-2])
+    return fib
+# 2. Prime Number Checker
+def is_prime(num):
+    """Check if a number is prime"""
+    if num <= 1:
+        return False
+    for i in range(2, int(num**0.5) + 1):
+        if num % i == 0:
+            return False
+    return True
+# 3. Factorial Calculation
+def factorial(n):
+    """Calculate factorial of a number"""
+    if n == 0:
+        return 1
+    else:
+        return n * factorial(n-1)
+# 4. List Comprehension Examples
+# Squares of numbers from 1 to 10
+squares = [x**2 for x in range(1, 11)]
+print("Squares:", squares)
+# Even numbers from 1 to 20
+evens = [x for x in range(1, 21) if x % 2 == 0]
+print("Even numbers:", evens)
+# 5. Dictionary Comprehension
+# Create a dictionary of numbers and their squares
+num_dict = {x: x**2 for x in range(1, 6)}
+print("Number squares:", num_dict)
+# 6. File Operations
+def write_to_file(filename, content):
+    """Write content to a file"""
+    with open(filename, 'w') as file:
+        file.write(content)
+def read_from_file(filename):
+    """Read content from a file"""
+    with open(filename, 'r') as file:
+        return file.read()
+# 7. Exception Handling
+def divide_numbers(a, b):
+    """Divide two numbers with exception handling"""
+    try:
+        result = a / b
+        return result
+    except ZeroDivisionError:
+        return "Cannot divide by zero"
+    except TypeError:
+        return "Both inputs must be numbers"
+# 8. Working with Classes
+class Student:
+    def __init__(self, name, age, grade):
+        self.name = name
+        self.age = age
+        self.grade = grade
+    
+    def introduce(self):
+        return f"Hi, I'm {self.name}, I'm {self.age} years old and in grade {self.grade}."
+    
+    def promote(self):
+        self.grade += 1
+        return f"{self.name} has been promoted to grade {self.grade}!"
+# 9. Lambda Functions
+# Double a number
+double = lambda x: x * 2
+print("Double of 5:", double(5))
+# 10. Working with Modules
+import math
+import random
+# Using math module
+print("Square root of 16:", math.sqrt(16))
+print("Value of pi:", math.pi)
+# Using random module
+print("Random number between 1 and 100:", random.randint(1, 100))
+# 11. Working with Dates
+from datetime import datetime, timedelta
+# Current date and time
+now = datetime.now()
+print("Current date and time:", now)
+# Date after 7 days
+future_date = now + timedelta(days=7)
+print("Date after 7 days:", future_date.strftime("%Y-%m-%d"))
+# 12. List Operations
+numbers = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+# Sorting
+sorted_numbers = sorted(numbers)
+print("Sorted numbers:", sorted_numbers)
+# Reversing
+reversed_numbers = list(reversed(numbers))
+print("Reversed numbers:", reversed_numbers)
+# 13. String Operations
+text = "Hello, World!"
+# Convert to uppercase
+print("Uppercase:", text.upper())
+# Convert to lowercase
+print("Lowercase:", text.lower())
+# Replace text
+print("Replaced:", text.replace("World", "Python"))
+# 14. Working with Sets
+set1 = {1, 2, 3, 4, 5}
+set2 = {4, 5, 6, 7, 8}
+# Union
+union_set = set1.union(set2)
+print("Union:", union_set)
+# Intersection
+intersection_set = set1.intersection(set2)
+print("Intersection:", intersection_set)
+# 15. Working with JSON
+import json
+# Convert dictionary to JSON
+student_dict = {"name": "John", "age": 21, "grade": "A"}
+json_data = json.dumps(student_dict)
+print("JSON data:", json_data)
+# Convert JSON to dictionary
+parsed_data = json.loads(json_data)
+print("Parsed data:", parsed_data)
+print("\\nEnd of Python Code Samples Collection")`),
+        filename: "Python_Code_Samples.txt",
+        downloads: 210,
+        rating: 4.8,
+        reviews: 92
+      },
+      {
+        id: 4,
+        title: "Database Design Tutorial",
+        description: "Comprehensive guide to designing efficient databases.",
+        type: "document",
+        fileUrl: "data:application/pdf;base64,JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PAovVGl0bGUgKERhdGFiYXNlIERlc2lnbiBUdXRvcmlhbCkKL0F1dGhvciAoU3R1ZGVudCBQcm9qZWN0IEhlbHBlcikKL0NyZWF0b3IgKFN0dWRlbnQgUHJvamVjdCBIZWxwZXIpCi9Qcm9kdWNlciAoUERGIDEuNCkKL0NyZWF0aW9uRGF0ZSAoRDoyMDIzMDUxNSkKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDMgMCBSCj4+CmVuZG9iagozIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovS2lkcyBbNCAwIFJdCi9Db3VudCAxCjw+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMyAwIFIKL01lZGlhQm94IFswIDAgNjEyIDc5Ml0KL0NvbnRlbnRzIDUgMCBSCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgOCAwIFIKPj4KPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0xlbmd0aCAxNTAwPj5zdHJlYW0KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooSW50cm9kdWN0aW9uIHRvIERhdGFiYXNlIERlc2lnbikgVgoKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZgooV2hhdCBpcyBhIERhdGFiYXNlPykgVgoKQSBkYXRhYmFzZSBpcyBhIGNvbGxlY3Rpb24gb2YgcmVsYXRlZCBkYXRhIG9yZ2FuaXplZCBpbiBhIHN0cnVjdHVyZWQgd2F5LiBJdCBpcyBkZXNpZ25lZCB0byBlbmFibGUgZWZmaWNpZW50IHN0b3JhZ2UsIHJldHJpZXZhbCwgdXBkYXRlLCBhbmQgbWFuYWdlbWVudCBvZiBkYXRhLiBEYXRhYmFzZXMgYXJlIHRoZSBmb3VuZGF0aW9uIG9mIG1vZGVybiBhcHBsaWNhdGlvbnMgYW5kIHN5c3RlbXMuCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKERhdGFiYXNlIERlc2lnbiBQcmluY2lwbGVzKSBUagpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCigxLiBEYXRhIEluZGVwZW5kZW5jeSkgVgoKRGF0YSBzaG91bGQgYmUgb3JnYW5pemVkIHRvIG1pbmltaXplIHJlZHVuZGFuY3kgYW5kIGltcHJvdmUgZGF0YSBpbnRlZ3JpdHkuIEVhY2ggZGF0YSBlbGVtZW50IHNob3VsZCBiZSB1bmlxdWVseSBpZGVudGlmaWFibGUgYW5kIHNob3VsZCBub3QgY29udGFpbiByZWR1bmRhbnQgZ3JvdXBzIG9mIGRhdGEuCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKDIuIERhdGEgSW50ZWdyaXR5KSBUagpEYXRhIGludGVncml0eSBzaG91bGQgYmUgbWFpbnRhaW5lZCB0aHJvdWdoIHByb3BlciBjb25zdHJhaW50cywga2V5cywgYW5kIHJlbGF0aW9uc2hpcHMuIFRoaXMgZW5zdXJlcyB0aGF0IHRoZSBkYXRhYmFzZSByZW1haW5zIGNvbnNpc3RlbnQgYW5kIHJlbGlhYmxlLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCigzLiBEYXRhIENvbnNpc3RlbmN5KSBUagpUaGUgZGF0YWJhc2Ugc2NoZW1hIHNob3VsZCBiZSBkZXNpZ25lZCB0byBlbmZvcmNlIGNvbnNpc3RlbmN5IGFuZCBhY2N1cmFjeS4gRGF0YSB2YWx1ZXMgc2hvdWxkIGJlIG9mIHRoZSBjb3JyZWN0IGRhdGEgdHlwZSBhbmQgZm9sbG93IGVzdGFibGlzaGVkIGZvcm1hdHMuCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKDQuIE5vcm1hbGl6YXRpb24pIFRqCkRhdGEgc2hvdWxkIGJlIG5vcm1hbGl6ZWQgdG8gcmVkdWNlIHJlZHVuZGFuY3kgYW5kIGltcHJvdmUgZGF0YSBxdWFsaXR5LiBUaGlzIGludm9sdmVzIGVsaW1pbmF0aW5nIHJlZHVuZGFudCBkYXRhIGFuZCBlbnN1cmluZyB0aGF0IGRhdGEgZm9sbG93cyBhIGNvbnNpc3RlbnQgZm9ybWF0LgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCig1LiBTZWN1cml0eSkgVgoKU2VjdXJpdHkgbWVhc3VyZXMgc2hvdWxkIGJlIGltcGxlbWVudGVkIHRvIHByb3RlY3Qgc2Vuc2l0aXZlIGRhdGEgZnJvbSB1bmF1dGhvcml6ZWQgYWNjZXNzLiBUaGlzIGluY2x1ZGVzIHVzZXIgYXV0aGVudGljYXRpb24sIGF1dGhvcml6YXRpb24sIGFuZCBlbmNyeXB0aW9uLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKkRhdGFiYXNlIE1vZGVscykgVgoKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZihIaWVyYXJjaGljYWwgTW9kZWwpIFRqCkJUCi9GMSAxMiBUZgovRjIgMTggVGYoRW50aXR5LVJlbGF0aW9uc2hpcCBNb2RlbCkgVgoKSW4gdGhpcyBtb2RlbCwgZGF0YSBpcyBvcmdhbml6ZWQgaW50byB0YWJsZXMgd2hlcmUgZWFjaCB0YWJsZSByZXByZXNlbnRzIGFuIGVudGl0eS4gRW50aXRpZXMgYXJlIGNvbm5lY3RlZCB0aHJvdWdoIHJlbGF0aW9uc2hpcHMuIEV4YW1wbGU6IEEgc3R1ZGVudCBkYXRhYmFzZSB3aXRoIHRhYmxlcyBmb3Igc3R1ZGVudHMsIGNvdXJzZXMsIGFuZCBlbnJvbGxtZW50cy4KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZihOZXR3b3JrIE1vZGVsKSBUagpJbiB0aGlzIG1vZGVsLCBkYXRhIGlzIHJlcHJlc2VudGVkIGFzIG5vZGVzIChlbnRpdGllcykgY29ubmVjdGVkIHRocm91Z2ggZWRnZXMgKHJlbGF0aW9uc2hpcHMpLiBFeGFtcGxlOiBBIHNvY2lhbCBuZXR3b3JrIHdpdGggdXNlcnMgYXMgbm9kZXMgYW5kIGZyaWVuZHNoaXBzIGFzIGVkZ2VzLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKFJlbGF0aW9uYWwgTW9kZWwpIFRqClRoaXMgbW9kZWwgb3JnYW5pemVzIGRhdGEgaW50byB0YWJsZXMgYW5kIGRlZmluZXMgcmVsYXRpb25zaGlwcyBiZXR3ZWVuIHRoZW0uIEl0IGlzIHRoZSBtb3N0IGNvbW1vbiBkYXRhYmFzZSBtb2RlbCB1c2VkIGluIHRyYWRpdGlvbmFsIGRhdGFiYXNlIHN5c3RlbXMuCkZUCi9GMSAxMiBUZgovRjIgMTggVGYoT2JqZWN0LU9yaWVudGVkIE1vZGVsKSBUagpJbiB0aGlzIG1vZGVsLCBkYXRhIGlzIGVuY2Fwc3VsYXRlZCBpbiBvYmplY3RzIHdpdGggYXR0cmlidXRlcyBhbmQgbWV0aG9kcy4gRXhhbXBsZTogQW4gZW1wbG95ZWUgbWFuYWdlbWVudCBzeXN0ZW0gd2hlcmUgZW1wbG95ZWVzLCBkZXBhcnRtZW50cywgYW5kIHByb2plY3RzIGFyZSBvYmplY3RzLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKERvY3VtZW50LURhdGFiYXNlIE1vZGVsKSBUagpUaGlzIG1vZGVsIGlzIGRlc2lnbmVkIGZvciBzdG9yaW5nLCBzZW1pLXN0cnVjdHVyZWQgZGF0YS4gRXhhbXBsZTogQSBDTVYgc3lzdGVtIHN0b3JpbmcgcmVzdW1lcywgam9iIGFwcGxpY2F0aW9ucywgYW5kIHByb2ZpbGVzLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKkRhdGFiYXNlIERlc2lnbiBQcm9jZXNzKSBUagpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKCgxLiBSZXF1aXJlbWVudHMgQW5hbHlzaXMpIFRqClRoZSBmaXJzdCBzdGVwIGlzIHRvIHVuZGVyc3RhbmQgdGhlIGRhdGEgcmVxdWlyZW1lbnRzIG9mIHRoZSBzeXN0ZW0uIFRoaXMgaW5jbHVkZXMgaWRlbnRpZnlpbmcgYWxsIGRhdGEgZWxlbWVudHMsIHRoZWlyIGF0dHJpYnV0ZXMsIGFuZCB0aGUgcmVsYXRpb25zaGlwcyBiZXR3ZWVuIHRoZW0uCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKDIuIENvbmNlcHR1YWwgRGVzaWduKSBUagpOZXh0LCBkZXNpZ24gdGhlIGNvbmNlcHR1YWwgc2NoZW1hIG9mIHRoZSBkYXRhYmFzZS4gVGhpcyBpbnZvbHZlcyBkZXRlcm1pbmluZyB0aGUgZW50aXRpZXMsIGF0dHJpYnV0ZXMsIGFuZCByZWxhdGlvbnNoaXBzIG5lZWRlZCBmb3IgdGhlIHN5c3RlbS4KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZigoMy4gTG9naWNhbCBEZXNpZ24pIFRqCkFmdGVyIHRoZSBjb25jZXB0dWFsIGRlc2lnbiwgY3JlYXRlIHRoZSBsb2dpY2FsIGRlc2lnbi4gVGhpcyBpbmNsdWRlcyBkZWZpbmluZyB0aGUgc3RydWN0dXJlIG9mIGVhY2ggdGFibGUsIHRoZSBkYXRhIHR5cGVzIGZvciBlYWNoIGNvbHVtbiwgYW5kIHRoZSBwcmltYXJ5IGFuZCBmb3JlaWduIGtleXMuCkZUCi9GMSAxMiBUZgovRjIgMTggVGYKKDQuIFBoeXNpY2FsIERlc2lnbikgVgoKRmluYWxseSwgaW1wbGVtZW50IHRoZSBwaHlzaWNhbCBkZXNpZ24gb2YgdGhlIGRhdGFiYXNlLiBUaGlzIGludm9sdmVzIGNyZWF0aW5nIHRoZSBhY3R1YWwgZGF0YWJhc2Ugc2NoZW1hLCB0YWJsZXMsIGluZGV4ZXMsIGFuZCBjb25zdHJhaW50cy4KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZigoNS4gT3B0aW1pemF0aW9uKSBUagpPbmNlIHRoZSBkYXRhYmFzZSBpcyBpbXBsZW1lbnRlZCwgaXQgbmVlZHMgdG8gYmUgb3B0aW1pemVkIGZvciBwZXJmb3JtYW5jZS4gVGhpcyBpbmNsdWRlcyBjcmVhdGluZyBpbmRleGVzLCB0dW5pbmcgcXVlcmllcywgYW5kIG5vcm1hbGl6aW5nIHRoZSBkYXRhLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmCjZOb3JtYWxpemF0aW9uIFRlY2huaXF1ZXMgVgoKQlQKL0YxIDEyIFRmCi9GMiAxOCBUZigxLiBGaXJzdCBOb3JtYWwgRm9ybSAxTkYpIFRqCkZpcnN0IE5vcm1hbCBGb3JtIChGTkYpIGlzIGEgZGF0YWJhc2Ugbm9ybWFsaXphdGlvbiB0ZWNobmlxdWUgdGhhdCByZWR1Y2VzIGRhdGEgcmVkdW5kYW5jeSBhbmQgaW1wcm92ZXMgZGF0YSBpbnRlZ3JpdHkuIEl0IGludm9sdmVzIG9yZ2FuaXppbmcgZGF0YSBpbnRvIHRhYmxlcyBhbmQgcmVkdWNpbmcgZGVwZW5kZW5jaWVzLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKDIuIFNlY29uZCBOb3JtYWwgRm9ybSAzTkYpIFRqClNlY29uZCBOb3JtYWwgRm9ybSAoM05GKSBidWlsZHMgb24gRk5GIGJ5IGFkZGluZyByZWR1bmRhbmN5IHRocm91Z2ggdGhlIHJlbW92YWwgb2YgdHJhbnNpdGlvbmFsIGRlcGVuZGVuY2llcy4gSXQgb3JnYW5pemVzIGRhdGEgaW50byB0YWJsZXMgYW5kIGVzdGFibGlzaGVzIHJlbGF0aW9uc2hpcHMgYmV0d2VlbiB0aGVtLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKDMuIEJveWNlLUNvZGUgTm9ybWFsIEZvcm0gM05GKSBUagpCb3ljZS1Db2RlIE5vcm1hbCBGb3JtICszTkYpIGlzIGFub3RoZXIgZXh0ZW5zaW9uIG9mIDNORiB0aGF0IGZvY3VzZXMgb24gZWxpbWluYXRpbmcgYW5vbWFsaWVzIGJ5IGJyZWFraW5nIGRvd24gdGFibGVzIGludG8gc21hbGxlciwgbW9yZSBtYW5hZ2VhYmxlIHRhYmxlcy4KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZig0LiBGb3VydGggTm9ybWFsIEZvcm0gNE5GKSBUagpGb3VydGggTm9ybWFsIEZvcm0gKDRORikgaXMgYSBtb3JlIGFkdmFuY2VkIG5vcm1hbGl6YXRpb24gdGhhdCBhZGRyZXNzZXMgaXNzdWVzIHdpdGggbXVsdGl2YWx1ZWQgZGVwZW5kZW5jaWVzIGFuZCBtYWludGFpbnMgZGF0YSBpbnRlZ3JpdHkgdGhyb3VnaCB0aGUgdXNlIG9mICJiZSIgdGFibGVzIHRvIHJlcHJlc2VudCBtYW55LXRvLW1hbnkgcmVsYXRpb25zaGlwcy4KQlQKL0YxIDEyIFRmCi9GMiAxOCBUZig1uLiBGaWZ0aCBOb3JtYWwgRm9ybSA1TkYpIFRqCkZpZnRoIE5vcm1hbCBGb3JtICg1TkYpIGlzIHRoZSBsYXRlc3QgYW5kIG1vc3QgY29tcHJlaGVuc2l2ZSBub3JtYWxpemF0aW9uIGZvcm0uIEl0IGFkZHJlc3NlcyBhbGwgaXNzdWVzIHByZXNlbnQgaW4gdGhlIHByZXZpb3VzIGZvcm1zIGFuZCBhZGRzIGNvbmNlcHRzIGZvciBzZW1pLXN0cnVjdHVyZWQgZGF0YSBhbmQgd2ViIHNlcnZpY2VzLgpCVAovRjEgMTIgVGYKL0YyIDE4IFRmKkNvbmNsdXNpb24gVgoKQW4gZWZmZWN0aXZlIGRhdGFiYXNlIGRlc2lnbiBpcyBjcml0aWNhbCBmb3IgdGhlIHN1Y2Nlc3Mgb2YgYW55IGFwcGxpY2F0aW9uLiBCeSBmb2xsb3dpbmcgdGhlIHByaW5jaXBsZXMgb3V0bGluZWQgaW4gdGhpcyBndWlkZSwgeW91IGNhbiBjcmVhdGUgZGF0YWJhc2VzIHRoYXQgYXJlIGVmZmljaWVudCwgc2NhbGFibGUsIGFuZCByb2J1c3QuCkVUCmVuZHN0cmVhbQplbmRvYmoKNiAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0YxIDYgMCBSCi9GMiA3IDAgUgo+PgplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDk5IDAwMDAwIG4gCjAwMDAwMDAxODggMDAwMDAgbiAKMDAwMDAwMDI1OCAwMDAwMCBuIAowMDAwMDAwNDU2IDAwMDAwIG4gCjAwMDAwMDUzNTcgMDAwMDAgbiAKMDAwMDAwNTQzMSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDkKL1Jvb3QgMiAwIFIKL0luZm8gMSAwIFIKPj4Kc3RhcnR4cmVmCjY1NQolJUVPRg==",
+        filename: "Database_Design_Tutorial.pdf",
+        downloads: 156,
+        rating: 4.9,
+        reviews: 87
+      },
+      {
+        id: 5,
+        title: "Web Development Roadmap",
+        description: "Complete guide to becoming a web developer.",
+        type: "tutorial",
+        fileUrl: "data:text/html;charset=utf-8," + encodeURIComponent(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Development Roadmap</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #444;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .roadmap-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .timeline {
+            position: relative;
+            margin: 20px 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20px;
+            height: 100%;
+            width: 2px;
+            background: #ddd;
+        }
+        .timeline-item {
+            position: relative;
+            margin-left: 40px;
+            padding: 10px 0;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -30px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a6bdf;
+        }
+        .resources {
+            margin-top: 30px;
+        }
+        .resource {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Web Development Roadmap</h1>
+    
+    <div class="roadmap-item">
+        <h2>Phase 1: Fundamentals</h2>
+        <p>Start with the basics of web development:</p>
+        <ul>
+            <li>HTML: Structure of web pages</li>
+            <li>CSS: Styling and layout</li>
+            <li>JavaScript: Interactivity and functionality</li>
+        </ul>
+    </div>
+    
+    <div class="roadmap-item">
+        <h2>Phase 2: Frontend Development</h2>
+        <p>Focus on building user interfaces:</p>
+        <ul>
+            <li>Responsive design</li>
+            <li>CSS frameworks (Bootstrap, Tailwind)</li>
+            <li>JavaScript frameworks (React, Vue, Angular)</li>
+            <li>State management</li>
+        </ul>
+    </div>
+    
+    <div class="roadmap-item">
+        <h2>Phase 3: Backend Development</h2>
+        <p>Learn server-side programming:</p>
+        <ul>
+            <li>Server-side languages (Node.js, Python, PHP)</li>
+            <li>Databases (SQL, NoSQL)</li>
+            <li>APIs (REST, GraphQL)</li>
+            <li>Authentication and security</li>
+        </ul>
+    </div>
+    
+    <div class="roadmap-item">
+        <h2>Phase 4: DevOps and Deployment</h2>
+        <p>Learn to deploy and maintain applications:</p>
+        <ul>
+            <li>Version control (Git)</li>
+            <li>Testing (Unit, Integration, E2E)</li>
+            <li>CI/CD pipelines</li>
+            <li>Cloud platforms (AWS, Azure, GCP)</li>
+        </ul>
+    </div>
+    
+    <div class="timeline">
+        <h2>Learning Timeline</h2>
+        <div class="timeline-item">
+            <h3>Month 1-3: HTML, CSS, and JavaScript Basics</h3>
+            <p>Focus on building static websites and understanding web fundamentals.</p>
+        </div>
+        <div class="timeline-item">
+            <h3>Month 4-6: Frontend Framework</h3>
+            <p>Learn a frontend framework like React and build interactive applications.</p>
+        </div>
+        <div class="timeline-item">
+            <h3>Month 7-9: Backend Development</h3>
+            <p>Choose a backend language and learn to build APIs and work with databases.</p>
+        </div>
+        <div class="timeline-item">
+            <h3>Month 10-12: Full Stack Projects</h3>
+            <p>Build complete full-stack applications and learn deployment.</p>
+        </div>
+    </div>
+    
+    <div class="resources">
+        <h2>Recommended Resources</h2>
+        <div class="resource">
+            <h3>FreeCodeCamp</h3>
+            <p>Comprehensive free curriculum for web development.</p>
+        </div>
+        <div class="resource">
+            <h3>MDN Web Docs</h3>
+            <p>Documentation for web technologies by Mozilla.</p>
+        </div>
+        <div class="resource">
+            <h3>The Odin Project</h3>
+            <p>Open-source curriculum for learning full-stack web development.</p>
+        </div>
+    </div>
+</body>
+</html>`),
+        filename: "Web_Development_Roadmap.html",
+        downloads: 189,
+        rating: 4.7,
+        reviews: 78
+      },
+      {
+        id: 6,
+        title: "Mobile App Development Guide",
+        description: "Comprehensive guide to mobile app development.",
+        type: "tutorial",
+        fileUrl: "data:text/html;charset=utf-8," + encodeURIComponent(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile App Development Guide</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #444;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .platform {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .comparison {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        .platform-card {
+            width: 48%;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .steps {
+            counter-reset: step;
+        }
+        .step {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 20px;
+        }
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            background-color: #4a6bdf;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+        .resources {
+            margin-top: 30px;
+        }
+        .resource {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mobile App Development Guide</h1>
+    
+    <div class="platform">
+        <h2>Choosing a Platform</h2>
+        <p>Before you start developing mobile apps, you need to decide which platform(s) to target:</p>
+        
+        <div class="comparison">
+            <div class="platform-card">
+                <h3>Native Development</h3>
+                <ul>
+                    <li>iOS: Swift or Objective-C</li>
+                    <li>Android: Kotlin or Java</li>
+                    <li>Best performance</li>
+                    <li>Platform-specific features</li>
+                </ul>
+            </div>
+            
+            <div class="platform-card">
+                <h3>Cross-Platform Development</h3>
+                <ul>
+                    <li>React Native</li>
+                    <li>Flutter</li>
+                    <li>Xamarin</li>
+                    <li>Single codebase for multiple platforms</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="platform">
+        <h2>Development Process</h2>
+        
+        <div class="steps">
+            <div class="step">
+                <h3>Idea and Planning</h3>
+                <p>Define your app's purpose, target audience, and features. Create wireframes and mockups.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Design</h3>
+                <p>Create a detailed UI/UX design. Consider platform-specific design guidelines.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Development</h3>
+                <p>Write the code for your app. Implement features and functionality.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Testing</h3>
+                <p>Test your app on various devices and under different conditions. Fix bugs and optimize performance.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Deployment</h3>
+                <p>Submit your app to the App Store and/or Google Play Store. Follow their guidelines and requirements.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Maintenance</h3>
+                <p>Monitor your app's performance, fix issues, and release updates with new features.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="platform">
+        <h2>Essential Skills</h2>
+        <ul>
+            <li>Programming language (Swift, Kotlin, JavaScript, etc.)</li>
+            <li>Mobile UI/UX design principles</li>
+            <li>API integration</li>
+            <li>Database management</li>
+            <li>Version control (Git)</li>
+            <li>Testing and debugging</li>
+        </ul>
+    </div>
+    
+    <div class="resources">
+        <h2>Recommended Resources</h2>
+        <div class="resource">
+            <h3>Apple Developer Documentation</h3>
+            <p>Official documentation for iOS development.</p>
+        </div>
+        <div class="resource">
+            <h3>Android Developers</h3>
+            <p>Official documentation for Android development.</p>
+        </div>
+        <div class="resource">
+            <h3>React Native Documentation</h3>
+            <p>Guide to building apps with React Native.</p>
+        </div>
+        <div class="resource">
+            <h3>Flutter Documentation</h3>
+            <p>Guide to building apps with Flutter.</p>
+        </div>
+    </div>
+</body>
+</html>`),
+        filename: "Mobile_App_Development_Guide.html",
+        downloads: 145,
+        rating: 4.6,
+        reviews: 65
+      }
+    ];
+    
+    // User data
+    let user = {
+      id: null,
+      name: "John Doe",
+      email: "john.doe@example.com",
+      projects: [],
+      resources: [],
+      topics: [],
+      achievements: 0
+    };
+    
+    // Initialize the app
+    function init() {
+      renderProjects(projects, projectsContainer);
+      renderResources(resources, resourcesContainer);
+      updateProfileStats();
+      setupEventListeners();
+      populateRelatedProjects();
+    }
+    
+    // Render projects
+    function renderProjects(projectsToRender, container) {
+      container.innerHTML = '';
+      
+      if (projectsToRender.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open"></i><h3>No Projects Found</h3><p>Try adjusting your filters or search terms</p></div>';
+        return;
+      }
+      
+      projectsToRender.forEach(project => {
+        const projectCard = document.createElement('div');
+        projectCard.className = 'card';
+        projectCard.innerHTML = `
+          <div class="card-img" style="background-image: url('https://picsum.photos/seed/${project.title}/600/400.jpg');"></div>
+          <div class="card-content">
+            <div class="card-title">${project.title}</div>
+            <div class="card-description">${project.description}</div>
+            <div class="card-meta">
+              <div class="card-category">${project.category}</div>
+              <div class="card-difficulty difficulty-${project.difficulty}">
+                <i class="fas fa-signal"></i> ${project.difficulty}
+              </div>
+            </div>
+            <div class="card-stats">
+              <div><i class="fas fa-eye"></i> ${project.views} views</div>
+              <div><i class="fas fa-star"></i> ${project.rating} (${project.reviews})</div>
+              <div><i class="fas fa-comment"></i> ${project.comments}</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-like" data-id="${project.id}">
+                <i class="fas fa-heart"></i> ${project.likes}
+              </button>
+              <button class="btn-view" data-id="${project.id}">
+                <i class="fas fa-eye"></i> View
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(projectCard);
+      });
+      
+      // Add event listeners to buttons
+      document.querySelectorAll('.btn-like').forEach(btn => {
+        btn.addEventListener('click', handleLikeProject);
+      });
+      
+      document.querySelectorAll('.btn-view').forEach(btn => {
+        btn.addEventListener('click', handleViewProject);
+      });
+    }
+    
+    // Render resources
+    function renderResources(resourcesToRender, container) {
+      container.innerHTML = '';
+      
+      if (resourcesToRender.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-file-alt"></i><h3>No Resources Found</h3><p>Try adjusting your filters or search terms</p></div>';
+        return;
+      }
+      
+      resourcesToRender.forEach(resource => {
+        const resourceCard = document.createElement('div');
+        resourceCard.className = 'card';
+        resourceCard.innerHTML = `
+          <div class="card-img" style="background-image: url('https://picsum.photos/seed/${resource.title}/600/400.jpg');"></div>
+          <div class="card-content">
+            <div class="card-title">${resource.title}</div>
+            <div class="card-description">${resource.description}</div>
+            <div class="card-meta">
+              <div class="card-category">${resource.type}</div>
+              <div class="card-difficulty">
+                <i class="fas fa-download"></i> ${resource.downloads} downloads
+              </div>
+            </div>
+            <div class="card-stats">
+              <div><i class="fas fa-star"></i> ${resource.rating} (${resource.reviews})</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-download" data-id="${resource.id}">
+                <i class="fas fa-download"></i> Download
+              </button>
+              <button class="btn-view" data-id="${resource.id}">
+                <i class="fas fa-eye"></i> View
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(resourceCard);
+      });
+      
+      // Add event listeners to buttons
+      document.querySelectorAll('.btn-download').forEach(btn => {
+        btn.addEventListener('click', handleDownloadResource);
+      });
+      
+      document.querySelectorAll('.btn-view').forEach(btn => {
+        btn.addEventListener('click', handleViewResource);
+      });
+    }
+    
+    // Setup event listeners
+    function setupEventListeners() {
+      // Navigation
+      navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href').substring(1);
+          const targetSection = document.getElementById(targetId);
+          if (targetSection) {
+            window.scrollTo({
+              top: targetSection.offsetTop - 80,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+      
+      // Tabs
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabId = tab.getAttribute('data-tab');
+          
+          // Update active tab
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          // Update active content
+          tabContents.forEach(content => {
+            content.classList.remove('active');
+            if (content.id === tabId) {
+              content.classList.add('active');
+            }
+          });
+          
+          // Load category-specific content
+          if (tabId === 'web-projects') {
+            const webProjects = projects.filter(p => p.category === 'web');
+            renderProjects(webProjects, document.getElementById('web-projects-container'));
+          } else if (tabId === 'mobile-projects') {
+            const mobileProjects = projects.filter(p => p.category === 'mobile');
+            renderProjects(mobileProjects, document.getElementById('mobile-projects-container'));
+          } else if (tabId === 'ai-projects') {
+            const aiProjects = projects.filter(p => p.category === 'ai');
+            renderProjects(aiProjects, document.getElementById('ai-projects-container'));
+          } else if (tabId === 'iot-projects') {
+            const iotProjects = projects.filter(p => p.category === 'iot');
+            renderProjects(iotProjects, document.getElementById('iot-projects-container'));
+          } else if (tabId === 'documents') {
+            const documents = resources.filter(r => r.type === 'document');
+            renderResources(documents, document.getElementById('documents-container'));
+          } else if (tabId === 'code') {
+            const codeResources = resources.filter(r => r.type === 'code');
+            renderResources(codeResources, document.getElementById('code-container'));
+          } else if (tabId === 'tutorials') {
+            const tutorials = resources.filter(r => r.type === 'tutorial');
+            renderResources(tutorials, document.getElementById('tutorials-container'));
+          }
+        });
+      });
+      
+      // Profile tabs
+      const profileTabs = document.querySelectorAll('.profile-tab');
+      const profileContents = document.querySelectorAll('.profile-content');
+      
+      profileTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabId = tab.getAttribute('data-profile-tab');
+          
+          // Update active tab
+          profileTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          // Update active content
+          profileContents.forEach(content => {
+            content.classList.remove('active');
+            if (content.id === tabId) {
+              content.classList.add('active');
+            }
+          });
+        });
+      });
+      
+      // Filter buttons
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Update active filter
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          const filter = btn.getAttribute('data-filter');
+          filterContent(filter);
+        });
+      });
+      
+      // Search bars
+      searchBars.forEach(bar => {
+        const input = bar.querySelector('input');
+        const button = bar.querySelector('button');
+        
+        button.addEventListener('click', () => {
+          const searchTerm = input.value.toLowerCase();
+          searchContent(searchTerm);
+        });
+        
+        input.addEventListener('keyup', (e) => {
+          if (e.key === 'Enter') {
+            const searchTerm = input.value.toLowerCase();
+            searchContent(searchTerm);
+          }
+        });
+      });
+      
+      // Modals
+      loginBtn.addEventListener('click', () => {
+        authModal.classList.add('active');
+        authType.value = 'login';
+        authTitle.textContent = 'Login';
+        authSubmit.textContent = 'Login';
+        nameField.style.display = 'none';
+      });
+      
+      registerBtn.addEventListener('click', () => {
+        authModal.classList.add('active');
+        authType.value = 'register';
+        authTitle.textContent = 'Sign Up';
+        authSubmit.textContent = 'Sign Up';
+        nameField.style.display = 'block';
+      });
+      
+      authToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        authModal.classList.add('active');
+        authType.value = 'register';
+        authTitle.textContent = 'Sign Up';
+        authSubmit.textContent = 'Sign Up';
+        nameField.style.display = 'block';
+      });
+      
+      closeModalButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.closest('.modal').classList.remove('active');
+        });
+      });
+      
+      // Add buttons
+      addProjectBtn.addEventListener('click', () => {
+        addProjectModal.classList.add('active');
+      });
+      
+      addResourceBtn.addEventListener('click', () => {
+        addResourceModal.classList.add('active');
+      });
+      
+      addTopicBtn.addEventListener('click', () => {
+        addTopicModal.classList.add('active');
+      });
+      
+      // Forms
+      authForm.addEventListener('submit', handleAuth);
+      addProjectForm.addEventListener('submit', handleAddProject);
+      addResourceForm.addEventListener('submit', handleAddResource);
+      addTopicForm.addEventListener('submit', handleAddTopic);
+      contactForm.addEventListener('submit', handleContact);
+      commentForm.addEventListener('submit', handleAddComment);
+      
+      // Notification center
+      notificationIcon.addEventListener('click', () => {
+        notificationCenter.classList.toggle('active');
+      });
+      
+      // Close notification center when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!notificationIcon.contains(e.target) && !notificationCenter.contains(e.target)) {
+          notificationCenter.classList.remove('active');
+        }
+      });
+      
+      // Close notification center with close button
+      notificationCenter.querySelector('.close').addEventListener('click', () => {
+        notificationCenter.classList.remove('active');
+      });
+      
+      // Close notification
+      notification.querySelector('.notification-close').addEventListener('click', () => {
+        notification.classList.remove('show');
+      });
+    }
+    
+    // Filter content
+    function filterContent(filter) {
+      const activeTab = document.querySelector('.tab.active').getAttribute('data-tab');
+      
+      if (activeTab.includes('projects')) {
+        let filteredProjects = projects;
+        
+        if (filter !== 'all') {
+          if (['beginner', 'intermediate', 'advanced'].includes(filter)) {
+            filteredProjects = projects.filter(p => p.difficulty === filter);
+          } else {
+            filteredProjects = projects.filter(p => p.category === filter);
+          }
+        }
+        
+        renderProjects(filteredProjects, projectsContainer);
+      } else if (activeTab.includes('resources')) {
+        let filteredResources = resources;
+        
+        if (filter !== 'all') {
+          filteredResources = resources.filter(r => r.type === filter);
+        }
+        
+        renderResources(filteredResources, resourcesContainer);
+      }
+    }
+    
+    // Search content
+    function searchContent(searchTerm) {
+      const activeTab = document.querySelector('.tab.active').getAttribute('data-tab');
+      
+      if (activeTab.includes('projects')) {
+        const searchResults = projects.filter(p => 
+          p.title.toLowerCase().includes(searchTerm) || 
+          p.description.toLowerCase().includes(searchTerm) ||
+          p.technologies.toLowerCase().includes(searchTerm)
+        );
+        renderProjects(searchResults, projectsContainer);
+      } else if (activeTab.includes('resources')) {
+        const searchResults = resources.filter(r => 
+          r.title.toLowerCase().includes(searchTerm) || 
+          r.description.toLowerCase().includes(searchTerm)
+        );
+        renderResources(searchResults, resourcesContainer);
+      }
+    }
+    
+    // Handle authentication
+    function handleAuth(e) {
+      e.preventDefault();
+      
+      const type = authType.value;
+      const name = document.getElementById('auth-name').value;
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      
+      if (type === 'register') {
+        // Simulate registration
+        user = {
+          id: Date.now(),
+          name: name,
+          email: email,
+          projects: [],
+          resources: [],
+          topics: [],
+          achievements: 0
+        };
+        
+        showNotification('Account created successfully!', 'success');
+        updateProfile();
+      } else {
+        // Simulate login
+        user = {
+          id: Date.now(),
+          name: email.split('@')[0],
+          email: email,
+          projects: [],
+          resources: [],
+          topics: [],
+          achievements: 0
+        };
+        
+        showNotification('Logged in successfully!', 'success');
+        updateProfile();
+      }
+      
+      authModal.classList.remove('active');
+      authForm.reset();
+    }
+    
+    // Update profile
+    function updateProfile() {
+      profileName.textContent = user.name;
+      profileEmail.textContent = user.email;
+      profileAvatar.innerHTML = `<i class="fas fa-user"></i>`;
+      
+      // Update button states
+      loginBtn.textContent = 'Logout';
+      loginBtn.onclick = handleLogout;
+      registerBtn.style.display = 'none';
+      
+      updateProfileStats();
+    }
+    
+    // Handle logout
+    function handleLogout() {
+      user = {
+        id: null,
+        name: "Guest",
+        email: "",
+        projects: [],
+        resources: [],
+        topics: [],
+        achievements: 0
+      };
+      
+      profileName.textContent = "Guest User";
+      profileEmail.textContent = "Please login to access your profile";
+      profileAvatar.innerHTML = `<i class="fas fa-user"></i>`;
+      
+      // Update button states
+      loginBtn.textContent = 'Login';
+      loginBtn.onclick = () => {
+        authModal.classList.add('active');
+        authType.value = 'login';
+        authTitle.textContent = 'Login';
+        authSubmit.textContent = 'Login';
+        nameField.style.display = 'none';
+      };
+      registerBtn.style.display = 'inline-block';
+      
+      updateProfileStats();
+      showNotification('Logged out successfully!', 'info');
+    }
+    
+    // Update profile stats
+    function updateProfileStats() {
+      projectsCount.textContent = user.projects.length;
+      resourcesCount.textContent = user.resources.length;
+      topicsCount.textContent = user.topics.length;
+      achievementsCount.textContent = user.achievements;
+      
+      // Show/hide empty states
+      noProjects.style.display = user.projects.length === 0 ? 'block' : 'none';
+      noResources.style.display = user.resources.length === 0 ? 'block' : 'none';
+      noTopics.style.display = user.topics.length === 0 ? 'block' : 'none';
+      
+      // Render user content
+      renderProjects(user.projects, userProjectsContainer);
+      renderResources(user.resources, userResourcesContainer);
+    }
+    
+    // Handle add project
+    function handleAddProject(e) {
+      e.preventDefault();
+      
+      const title = document.getElementById('project-title').value;
+      const description = document.getElementById('project-description').value;
+      const technologies = document.getElementById('project-technologies').value;
+      const difficulty = document.getElementById('project-difficulty').value;
+      const category = document.getElementById('project-category').value;
+      const content = document.getElementById('project-content').value;
+      
+      const newProject = {
+        id: Date.now(),
+        title,
+        description,
+        technologies,
+        difficulty,
+        category,
+        likes: 0,
+        views: 0,
+        rating: 0,
+        reviews: 0,
+        comments: 0,
+        content
+      };
+      
+      user.projects.push(newProject);
+      projects.push(newProject);
+      
+      renderProjects(user.projects, userProjectsContainer);
+      updateProfileStats();
+      
+      addProjectModal.classList.remove('active');
+      addProjectForm.reset();
+      
+      showNotification('Project added successfully!', 'success');
+    }
+    
+    // Handle add resource
+    function handleAddResource(e) {
+      e.preventDefault();
+      
+      const title = document.getElementById('resource-title').value;
+      const description = document.getElementById('resource-description').value;
+      const type = document.getElementById('resource-type').value;
+      const fileUrl = document.getElementById('resource-file').value;
+      const filename = document.getElementById('resource-filename').value;
+      
+      const newResource = {
+        id: Date.now(),
+        title,
+        description,
+        type,
+        fileUrl,
+        filename,
+        downloads: 0,
+        rating: 0,
+        reviews: 0
+      };
+      
+      user.resources.push(newResource);
+      resources.push(newResource);
+      
+      renderResources(user.resources, userResourcesContainer);
+      updateProfileStats();
+      
+      addResourceModal.classList.remove('active');
+      addResourceForm.reset();
+      
+      showNotification('Resource added successfully!', 'success');
+    }
+    
+    // Handle add topic
+    function handleAddTopic(e) {
+      e.preventDefault();
+      
+      const title = document.getElementById('topic-title').value;
+      const description = document.getElementById('topic-description').value;
+      const relatedProject = document.getElementById('related-project').value;
+      
+      const newTopic = {
+        id: Date.now(),
+        title,
+        description,
+        relatedProject,
+        comments: 0,
+        createdAt: new Date()
+      };
+      
+      user.topics.push(newTopic);
+      
+      // Render topics (simplified for this example)
+      const topicsHtml = user.topics.map(topic => `
+        <div class="card">
+          <div class="card-content">
+            <div class="card-title">${topic.title}</div>
+            <div class="card-description">${topic.description}</div>
+            <div class="card-actions">
+              <button class="btn-view" data-id="${topic.id}">
+                <i class="fas fa-comment"></i> View Discussion
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      userTopicsContainer.innerHTML = topicsHtml || '<div class="empty-state"><i class="fas fa-comments"></i><h3>No Topics Yet</h3><p>Start a discussion topic to engage with other students</p><button class="btn btn-primary">Create Topic</button></div>';
+      
+      updateProfileStats();
+      
+      addTopicModal.classList.remove('active');
+      addTopicForm.reset();
+      
+      showNotification('Topic added successfully!', 'success');
+    }
+    
+    // Handle contact form
+    function handleContact(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('contact-name').value;
+      const email = document.getElementById('contact-email').value;
+      const subject = document.getElementById('contact-subject').value;
+      const message = document.getElementById('contact-message').value;
+      
+      // In a real app, you would send this data to a server
+      console.log({ name, email, subject, message });
+      
+      contactForm.reset();
+      showNotification('Message sent successfully! We\'ll get back to you soon.', 'success');
+    }
+    
+    // Handle like project
+    function handleLikeProject(e) {
+      const btn = e.currentTarget;
+      const projectId = parseInt(btn.getAttribute('data-id'));
+      
+      // Find project in the projects array
+      const project = projects.find(p => p.id === projectId);
+      if (project) {
+        project.likes++;
+        btn.innerHTML = `<i class="fas fa-heart"></i> ${project.likes}`;
+        showNotification('Project liked!', 'success');
+      }
+    }
+    
+    // Handle view project
+    function handleViewProject(e) {
+      const btn = e.currentTarget;
+      const projectId = parseInt(btn.getAttribute('data-id'));
+      
+      // Find project in the projects array
+      const project = projects.find(p => p.id === projectId);
+      if (project) {
+        project.views++;
+        
+        // Open comment modal
+        commentModal.classList.add('active');
+        commentType.value = 'project';
+        commentId.value = projectId;
+        commentText.value = '';
+        
+        showNotification(`Viewing project: ${project.title}`, 'info');
+      }
+    }
+    
+    // Handle download resource
+    function handleDownloadResource(e) {
+      const btn = e.currentTarget;
+      const resourceId = parseInt(btn.getAttribute('data-id'));
+      
+      // Find resource in the resources array
+      const resource = resources.find(r => r.id === resourceId);
+      if (resource) {
+        resource.downloads++;
+        
+        // Create a temporary link to download the file
+        const link = document.createElement('a');
+        link.href = resource.fileUrl;
+        link.download = resource.filename;
+        link.click();
+        
+        showNotification(`Downloading ${resource.filename}...`, 'success');
+      }
+    }
+    
+    // Handle view resource
+    function handleViewResource(e) {
+      const btn = e.currentTarget;
+      const resourceId = parseInt(btn.getAttribute('data-id'));
+      
+      // Find resource in the resources array
+      const resource = resources.find(r => r.id === resourceId);
+      if (resource) {
+        // Open comment modal
+        commentModal.classList.add('active');
+        commentType.value = 'resource';
+        commentId.value = resourceId;
+        commentText.value = '';
+        
+        showNotification(`Viewing resource: ${resource.title}`, 'info');
+      }
+    }
+    
+    // Handle add comment
+    function handleAddComment(e) {
+      e.preventDefault();
+      
+      const type = commentType.value;
+      const id = parseInt(commentId.value);
+      const text = commentText.value;
+      
+      if (type === 'project') {
+        const project = projects.find(p => p.id === id);
+        if (project) {
+          project.comments++;
+          showNotification('Comment added to project!', 'success');
+        }
+      } else if (type === 'resource') {
+        const resource = resources.find(r => r.id === id);
+        if (resource) {
+          resource.reviews++;
+          showNotification('Review added to resource!', 'success');
+        }
+      }
+      
+      commentModal.classList.remove('active');
+      commentForm.reset();
+    }
+    
+    // Show notification
+    function showNotification(message, type = 'success') {
+      notification.className = `notification notification-${type}`;
+      
+      const icon = notification.querySelector('.notification-icon i');
+      const title = notification.querySelector('.notification-title');
+      const text = notification.querySelector('.notification-text');
+      
+      // Set icon based on type
+      if (type === 'success') {
+        icon.className = 'fas fa-check-circle';
+        title.textContent = 'Success';
+      } else if (type === 'error') {
+        icon.className = 'fas fa-exclamation-circle';
+        title.textContent = 'Error';
+      } else if (type === 'info') {
+        icon.className = 'fas fa-info-circle';
+        title.textContent = 'Info';
+      }
+      
+      text.textContent = message;
+      
+      notification.classList.add('show');
+      
+      // Hide notification after 3 seconds
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Populate related projects dropdown
+    function populateRelatedProjects() {
+      relatedProjectSelect.innerHTML = '<option value="">Select Project</option>';
+      
+      projects.forEach(project => {
+        const option = document.createElement('option');
+        option.value = project.id;
+        option.textContent = project.title;
+        relatedProjectSelect.appendChild(option);
+      });
+    }
+    
+    // Initialize the app when DOM is loaded
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
